@@ -1,0 +1,445 @@
+===========
+TIC-TAC-TOE
+===========
+
+def hasWon(b,p):
+
+    for i in range(3):
+
+        if b[i][0]==b[i][1]==b[i][2]==p or b[0][i]==b[1][i]==b[2][i]==p:
+
+            return True
+
+    return b[0][0]==b[1][1]==b[2][2]==p or b[0][2]==b[1][1]==b[2][0]==p
+
+
+
+def isDraw(b):
+
+    return all('.' not in x for x in b)
+
+
+
+def solve(b,AI):
+
+    if hasWon(b,'X'):
+
+        return 1,None
+
+    if hasWon(b,'O'):
+
+        return -1,None
+
+    if isDraw(b):
+
+        return 0,None
+
+
+
+    best_score=-100 if AI else 100
+
+    best_move=None
+
+    for i in range (3):
+
+        for j in range(3):
+
+            if b[i][j]=='.':
+
+                b[i][j]='X' if AI else 'O'
+
+                ans=solve(b,not AI)[0]
+
+                b[i][j]='.'
+
+                if(AI and ans>best_score) or (not AI and ans<best_score):
+
+                    best_score=ans
+
+                    best_move=(i,j)
+
+    return best_score,best_move
+
+board=[['.']*3 for _ in range(3)]
+
+turn =1
+
+while True :
+
+    if turn==0:
+
+        r,c=solve(board,True)[1]
+
+        board[r][c]='X'
+
+    else:
+
+        r,c=map(int,input('Enter the coordinates : ').split())
+
+        if board[r][c]!='.':
+
+            print('Occupied, try again dude..!')
+
+            continue
+
+        board[r][c]='O'
+
+    for i in range(3):
+
+        for j in range(3):
+
+            print(board[i][j],end=' ')
+
+        print()
+
+    print()
+
+    if hasWon(board,'X'):
+
+        print('AI wins')
+
+        break
+
+    elif hasWon(board,'O'):
+
+        print('You win')
+
+        break
+
+    elif isDraw(board):
+
+        print('Draw')
+
+        break
+
+    turn=1-turn
+
+
+
+
+
+=============
+HILL-CLIMBING
+=============
+
+f = eval("lambda x: " + input("Enter function: "))
+
+x = float(input("Enter start x: "))
+
+step = 0.01
+
+
+
+for _ in range(1000):
+
+    a, b, c = f(x), f(x + step), f(x - step)
+
+    if b > a and b >= c:
+
+        x += step
+
+    elif c > a and c > b:
+
+        x -= step
+
+    else:
+
+        break
+
+
+
+print("Max x:", round(x, 4))
+
+print("Max value:", round(f(x), 4))
+
+
+
+
+
+==========
+ALPHA-BETA
+==========
+
+pruned_list=[]
+
+def minimax(node,depth,alpha,beta,player):
+
+    global pruned_list
+
+    if depth==0 or isinstance(node,int):
+
+        return node
+
+    if player:
+
+        maxEval=float('-inf')
+
+        for child in node:
+
+            eval=minimax(child,depth-1,alpha,beta,False)
+
+            maxEval=max(maxEval,eval)
+
+            alpha=max(maxEval,alpha)
+
+            if alpha>=beta:
+
+                pruned_list.append(eval)
+
+                break
+
+        return maxEval
+
+    else:
+
+        minEval=float('inf')
+
+        for child in node:
+
+            eval=minimax(child,depth-1,alpha,beta,True)
+
+            minEval=min(minEval,eval)
+
+            beta=min(minEval,beta)
+
+            if alpha>=beta:
+
+                pruned_list.append(eval)
+
+                break
+
+        return minEval
+
+
+
+def build_tree (list,depth):
+
+    if depth==0:
+
+        return list.pop(0)
+
+    children=[]
+
+    for _ in range(2):
+
+        children.append(build_tree(list,depth-1))
+
+    return children
+
+
+
+list=list(map(int,input('ENter the list of nodes: ').split()))
+
+depth=int(input('ENter the depth :'))
+
+tree=build_tree(list,depth)
+
+eval=minimax(tree,depth,float('-inf'),float('inf'),True)
+
+print('Answer : ',eval)
+
+print('Pruned list : ',pruned_list )
+
+
+
+
+
+==================
+K-MEANS CLUSTERING
+==================
+
+import numpy as np
+
+from sklearn.datasets import load_iris
+
+import matplotlib.pyplot as plt
+
+
+
+iris=load_iris()
+
+X=iris.data
+
+k=3
+
+centroids=X[np.random.choice(len(X),k,replace=False)]
+
+for _ in range (1000000):
+
+    distances=np.linalg.norm(X[:,None]-centroids,axis=2)
+
+    labels=np.argmin(distances,axis=1)
+
+    centroids=np.array([X[labels==i].mean(axis=0) for i in range(3)])
+
+
+
+for i,c in enumerate(['r','g','b']):
+
+    plt.scatter(X[labels==i,0],X[labels==i,1],c=c,label=f'Cluster {i+1}')
+
+
+
+plt.scatter(centroids[:,0],centroids[:,1],marker='X',c='black',label=f'Centroid')
+
+plt.xlabel('Sepal length')
+
+plt.ylabel('Sepal Width')
+
+plt.title('K Means Clustering')
+
+plt.legend()
+
+plt.show()
+
+
+
+
+
+
+
+====================
+K-NEAREST NEIGHBOURS
+====================
+
+import numpy as np
+
+from sklearn.datasets import load_iris
+
+from sklearn.model_selection import train_test_split
+
+from sklearn.metrics import classification_report,confusion_matrix, accuracy_score
+
+iris=load_iris()
+
+X_train,X_test,y_train,y_test=train_test_split(iris.data, iris.target, test_size=0.3, random_state=1)
+
+k=3
+
+y_pred=[]
+
+for x in X_test :
+
+    distances=np.linalg.norm(X_train-x,axis=1)
+
+    k_nearest= np.argsort(distances)[:k]
+
+    labels=y_train[k_nearest]
+
+    y_pred.append(np.bincount(labels).argmax())
+
+
+
+print(f'Accuracy : {accuracy_score(y_test,y_pred):.4f}')
+
+print('\\n\\nConfusion Matrix : \\n',confusion_matrix(y_test,y_pred))
+
+print("\\nClassification Report:")
+
+print(classification_report(y_test, y_pred))
+
+
+
+
+
+
+
+===================
+LOGISTIC REGRESSION
+===================
+
+import matplotlib.pyplot as plt
+
+import numpy as np
+
+from sklearn.datasets import load_iris
+
+from sklearn.model_selection import train_test_split
+
+from sklearn.preprocessing import StandardScaler
+
+
+
+def sigmoid(z):
+
+    return 1/(1+np.exp(-z))
+
+
+
+def logistic_regression(X,y,itr,lr):
+
+    weights=np.zeros(X.shape[1])
+
+    for _ in range(itr):
+
+        z=np.dot(X,weights)
+
+        a=sigmoid(z)
+
+        gradient_val=np.dot(X.T, (a-y))/y.shape[0]
+
+        weights-=gradient_val*lr
+
+    return weights
+
+
+
+iris=load_iris()
+
+X=iris.data[:,:2]
+
+y=(iris.target!=0)*1
+
+
+
+X_train,X_test,y_train,y_test=train_test_split(X,y,test_size=0.4, random_state=9)
+
+
+
+sc=StandardScaler()
+
+X_train_std=sc.fit_transform(X_train)
+
+X_test_std=sc.transform(X_test)
+
+
+
+weights=logistic_regression(X_train_std,y_train,200,0.1)
+
+prediction=sigmoid(np.dot(X_test_std,weights)) > 0.5
+
+
+
+print(f'accuracy is : {np.mean(y_test==prediction):.4f}')
+
+
+
+x_min,x_max=X_train_std[:,0].min()-1, X_train_std[:,0].max()+1
+
+y_min,y_max=X_train_std[:,1].min()-1, X_train_std[:,1].max()+1
+
+
+
+xx,yy=np.meshgrid(np.arange(x_min,x_max,0.1),
+
+                  np.arange(y_min,y_max,0.1))
+
+Z=sigmoid(np.dot(np.c_[xx.ravel(),yy.ravel()],weights))>0.5
+
+Z=Z.reshape(xx.shape)
+
+
+
+plt.contourf(xx,yy,Z,alpha=0.8)
+
+plt.scatter(X_train_std[:,0],X_train_std[:,1],c=y_train,alpha=0.8)
+
+plt.title('Logistic regression')
+
+plt.xlabel('Sepal length')
+
+plt.ylabel('Sepal Width')
+
+plt.savefig('plot.png')
+
+plt.show()
